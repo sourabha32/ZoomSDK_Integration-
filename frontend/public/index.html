@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#000000" />
+    <meta
+      name="description"
+      content="Zoom Admin Panel"
+    />
+    <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
+    <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
+    <title>Zoom Admin Panel</title>
+    <!-- Zoom Web SDK -->
+    <script src="https://source.zoom.us/2.17.0/lib/vendor/jquery.min.js"></script>
+    <script src="https://source.zoom.us/2.17.0/lib/vendor/jquery-ui.min.js"></script>
+    <script src="https://source.zoom.us/2.17.0/lib/vendor/react.min.js"></script>
+    <script src="https://source.zoom.us/2.17.0/lib/vendor/react-dom.min.js"></script>
+    <script src="https://source.zoom.us/2.17.0/lib/vendor/redux.min.js"></script>
+    <script src="https://source.zoom.us/2.17.0/lib/vendor/redux-thunk.min.js"></script>
+    <script src="https://source.zoom.us/2.17.0/lib/vendor/lodash.min.js"></script>
+    <script src="https://source.zoom.us/2.17.0/lib/vendor/zoom-meeting-2.17.0.min.js"></script>
+    <script>
+      window.onload = function() {
+        if (typeof window.ZoomMtg === 'undefined') {
+          console.error('Zoom SDK failed to load. Please check your internet connection and refresh the page.');
+        } else {
+          console.log('Zoom SDK loaded successfully');
+          window.ZoomMtg.setZoomJSLib('https://source.zoom.us/2.17.0/lib', '/av');
+          window.ZoomMtg.preLoadWasm();
+          window.ZoomMtg.prepareWebSDK();
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <div id="root"></div>
+  </body>
+</html> 
