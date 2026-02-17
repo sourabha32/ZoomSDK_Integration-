@@ -37,19 +37,30 @@ const Login: React.FC = () => {
     try {
       const response = await axios.post(`${API_URL}/auth/login`, formData);
       const { token, user } = response.data;
-      
+
       // Store token and user data
       localStorage.setItem('token', token);
       localStorage.setItem('user', JSON.stringify(user));
-      
-      // Set default authorization header
-      axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-      
-      // Navigate to admin panel
-      navigate('/admin');
-    } catch (err) {
+      localStorage.setItem('role', user.role);
+
+      // Set default authorization header for x-auth-token
+      axios.defaults.headers.common['x-auth-token'] = token;
+
+      // Navigate to appropriate dashboard based on role
+      if (user.role === 'admin') {
+        navigate('/admin');
+      } else {
+        navigate('/user');
+      }
+    } catch (err: any) {
       console.error('Login error:', err);
-      setError('Invalid credentials');
+      if (err.response?.data?.error) {
+        setError(err.response.data.error);
+      } else if (err.response?.status === 401) {
+        setError('Invalid email or password');
+      } else {
+        setError('Login failed. Please try again.');
+      }
     } finally {
       setLoading(false);
     }
@@ -67,7 +78,7 @@ const Login: React.FC = () => {
       >
         <Paper elevation={3} sx={{ p: 4, width: '100%' }}>
           <Typography component="h1" variant="h5" align="center" gutterBottom>
-            Admin Login
+             Login
           </Typography>
 
           {error && (
@@ -117,4 +128,4 @@ const Login: React.FC = () => {
   );
 };
 
-export default Login; 
+export default Login;

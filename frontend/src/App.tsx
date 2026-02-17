@@ -6,6 +6,7 @@ import Login from './components/Login';
 import AdminDashboard from './components/AdminDashboard';
 import UserDashboard from './components/UserDashboard';
 import PrivateRoute from './components/PrivateRoute';
+import ZoomMeetingComponent from './components/ZoomMeetingComponent';
 
 const theme = createTheme({
   palette: {
@@ -42,6 +43,18 @@ const App: React.FC = () => {
               </PrivateRoute>
             }
           />
+          <Route
+            path="/meeting/:meetingId"
+            element={
+              <ZoomMeetingComponent
+                meetingNumber="12345678901"
+                userName="Test User"
+                passWord="password123"
+                apiKey="YOUR_ZOOM_SDK_KEY"
+                leaveUrl="/user"
+              />
+            }
+          />
           <Route path="/" element={<Navigate to="/login" replace />} />
         </Routes>
       </Router>
@@ -49,4 +62,4 @@ const App: React.FC = () => {
   );
 };
 
-export default App; 
+export default App;

@@ -12,30 +12,132 @@
     <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
     <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
     <title>Zoom Admin Panel</title>
-    <!-- Zoom Web SDK -->
-    <script src="https://source.zoom.us/2.17.0/lib/vendor/jquery.min.js"></script>
-    <script src="https://source.zoom.us/2.17.0/lib/vendor/jquery-ui.min.js"></script>
-    <script src="https://source.zoom.us/2.17.0/lib/vendor/react.min.js"></script>
-    <script src="https://source.zoom.us/2.17.0/lib/vendor/react-dom.min.js"></script>
-    <script src="https://source.zoom.us/2.17.0/lib/vendor/redux.min.js"></script>
-    <script src="https://source.zoom.us/2.17.0/lib/vendor/redux-thunk.min.js"></script>
-    <script src="https://source.zoom.us/2.17.0/lib/vendor/lodash.min.js"></script>
-    <script src="https://source.zoom.us/2.17.0/lib/vendor/zoom-meeting-2.17.0.min.js"></script>
+
+    <!-- Zoom Web SDK Component View CSS -->
+    <link type="text/css" rel="stylesheet" href="https://source.zoom.us/2.9.7/css/bootstrap.css" />
+    <link type="text/css" rel="stylesheet" href="https://source.zoom.us/2.9.7/css/react-select.css" />
+
+    <!-- Import the Zoom Meeting SDK Component View directly -->
+    <script src="https://source.zoom.us/2.9.7/lib/vendor/react.min.js"></script>
+    <script src="https://source.zoom.us/2.9.7/lib/vendor/react-dom.min.js"></script>
+    <script src="https://source.zoom.us/2.9.7/lib/vendor/redux.min.js"></script>
+    <script src="https://source.zoom.us/2.9.7/lib/vendor/redux-thunk.min.js"></script>
+
     <script>
-      window.onload = function() {
-        if (typeof window.ZoomMtg === 'undefined') {
-          console.error('Zoom SDK failed to load. Please check your internet connection and refresh the page.');
-        } else {
-          console.log('Zoom SDK loaded successfully');
-          window.ZoomMtg.setZoomJSLib('https://source.zoom.us/2.17.0/lib', '/av');
-          window.ZoomMtg.preLoadWasm();
-          window.ZoomMtg.prepareWebSDK();
+      // Set a global flag to indicate we're not using the SDK
+      window.ZOOM_SDK_AVAILABLE = false;
+
+      // Track loading attempts
+      let loadAttempts = 0;
+      const maxAttempts = 3;
+      let loadTimeoutId = null;
+
+      // Function to load the Zoom SDK
+      function loadZoomSDK() {
+        if (window.ZOOM_SDK_AVAILABLE) {
+          console.log('Zoom SDK already loaded');
+          return;
         }
+
+        if (loadAttempts >= maxAttempts) {
+          console.error(`Failed to load Zoom SDK after ${maxAttempts} attempts`);
+          zoomSdkFailed();
+          return;
+        }
+
+        loadAttempts++;
+        console.log(`Attempting to load Zoom SDK (attempt ${loadAttempts}/${maxAttempts})...`);
+
+        // Set a timeout to detect loading failures
+        if (loadTimeoutId) clearTimeout(loadTimeoutId);
+        loadTimeoutId = setTimeout(() => {
+          console.error('Zoom SDK loading timed out');
+          if (loadAttempts < maxAttempts) {
+            console.log('Retrying...');
+            loadZoomSDK();
+          } else {
+            zoomSdkFailed();
+          }
+        }, 10000); // 10 second timeout
+
+        // Create and load the Component View script
+        const script = document.createElement('script');
+        script.src = 'https://source.zoom.us/2.9.7/zoom-meeting-embedded-2.9.7.min.js';
+        script.async = true;
+        script.crossOrigin = 'anonymous';
+
+        script.onload = function() {
+          clearTimeout(loadTimeoutId);
+
+          // Check if ZoomMtgEmbedded is defined (Component View)
+          if (typeof window.ZoomMtgEmbedded !== 'undefined') {
+            console.log('Zoom SDK Component View loaded successfully');
+
+            try {
+              // No need to call these methods with Component View
+              // The SDK is ready to use immediately
+
+              // Set global flag and notify app
+              zoomSdkLoaded();
+            } catch (error) {
+              console.error('Error initializing Zoom SDK:', error);
+              if (loadAttempts < maxAttempts) {
+                console.log('Retrying after initialization error...');
+                loadZoomSDK();
+              } else {
+                zoomSdkFailed();
+              }
+            }
+          } else {
+            console.error('ZoomMtgEmbedded is undefined after script load');
+            if (loadAttempts < maxAttempts) {
+              console.log('Retrying...');
+              loadZoomSDK();
+            } else {
+              zoomSdkFailed();
+            }
+          }
+        };
+
+        script.onerror = function(error) {
+          clearTimeout(loadTimeoutId);
+          console.error('Error loading Zoom SDK script:', error);
+
+          if (loadAttempts < maxAttempts) {
+            console.log('Retrying after load error...');
+            // Add a small delay before retrying
+            setTimeout(loadZoomSDK, 2000);
+          } else {
+            zoomSdkFailed();
+          }
+        };
+
+        document.head.appendChild(script);
       }
+
+      // This will be called if we successfully load the SDK
+      function zoomSdkLoaded() {
+        console.log('Zoom SDK loaded successfully');
+        window.ZOOM_SDK_AVAILABLE = true;
+        window.dispatchEvent(new CustomEvent('zoomSDKLoaded'));
+      }
+
+      // This will be called if we fail to load the SDK
+      function zoomSdkFailed() {
+        console.error('Zoom SDK failed to load. Using fallback mode.');
+        window.ZOOM_SDK_AVAILABLE = false;
+        window.dispatchEvent(new CustomEvent('zoomSDKLoadError'));
+      }
+
+      // Start loading the SDK when the page loads
+      window.addEventListener('DOMContentLoaded', function() {
+        // Small delay to ensure the page is fully loaded
+        setTimeout(loadZoomSDK, 500);
+      });
     </script>
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
     <div id="root"></div>
   </body>
-</html> 
+</html>

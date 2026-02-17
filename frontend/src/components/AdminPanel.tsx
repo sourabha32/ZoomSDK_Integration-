@@ -12,7 +12,7 @@ import {
 } from '@mui/material';
 import axios from 'axios';
 
-const API_URL = 'http://localhost:5000/api';
+const API_URL = 'http://localhost:5001/api';
 
 const AdminPanel: React.FC = () => {
   const [meetings, setMeetings] = useState<any[]>([]);
@@ -28,7 +28,7 @@ const AdminPanel: React.FC = () => {
     }
 
     // Set default authorization header
-    axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+    axios.defaults.headers.common['x-auth-token'] = token;
 
     const fetchMeetings = async () => {
       try {
@@ -66,7 +66,8 @@ const AdminPanel: React.FC = () => {
   const handleLogout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
-    delete axios.defaults.headers.common['Authorization'];
+    localStorage.removeItem('role');
+    delete axios.defaults.headers.common['x-auth-token'];
     navigate('/login');
   };
 
@@ -129,4 +130,4 @@ const AdminPanel: React.FC = () => {
   );
 };
 
-export default AdminPanel; 
+export default AdminPanel;
